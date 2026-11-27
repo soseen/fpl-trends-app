@@ -23,6 +23,7 @@ import { mapElementTypeToPosition } from "src/utils/strings";
 import { useSelector } from "react-redux";
 import type { RootState } from "src/redux/store";
 import { getHistoryPastForSeason } from "src/utils/preseason";
+import { POINTS_PER_APPEARANCE_METRIC } from "./compare-tool-metrics";
 
 type SelectedStats = Pick<
   RankedFootballer,
@@ -159,8 +160,14 @@ const CompareToolFootballerCard = ({
         0;
 
       switch (key) {
-        case "pointsPer90":
-          return gamesPer90 > 0 ? footballer?.total_points / gamesPer90 : 0;
+        case "pointsPerGame": {
+          const seasonAppearances = footballer.history.filter(
+            (h) => h.minutes > 0,
+          ).length;
+          return seasonAppearances > 0
+            ? footballer.total_points / seasonAppearances
+            : Number(footballer.points_per_game) || 0;
+        }
         case "goalsPer90":
           return gamesPer90 > 0 ? footballer?.goals_scored / gamesPer90 : 0;
         case "assistsPer90":
@@ -282,11 +289,10 @@ const CompareToolFootballerCard = ({
                     {(footballer.now_cost / 10).toFixed(1)}m
                   </span>
                   <span className="rounded-sm bg-accent3 px-1.5 py-[2px]">
-                    {(isNumber(footballer.pointsPer90.value)
-                      ? footballer.pointsPer90.value
-                      : parseFloat(footballer.pointsPer90.value as string)
-                    ).toFixed(1)}{" "}
-                    pts/90
+                    {POINTS_PER_APPEARANCE_METRIC.format(
+                      Number(footballer.pointsPerGame.value),
+                    )}{" "}
+                    {POINTS_PER_APPEARANCE_METRIC.shortLabel}
                   </span>
                 </div>
               </div>

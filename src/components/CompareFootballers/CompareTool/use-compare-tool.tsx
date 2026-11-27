@@ -14,9 +14,10 @@ import { rankStats } from "./rankings/rankStats";
 import { rankFinishing } from "./rankings/rankFinishing";
 import { rankFixtures } from "./rankings/rankFixtures";
 import { getDefconThreshold } from "src/utils/defcon";
+import { POINTS_PER_APPEARANCE_METRIC } from "./compare-tool-metrics";
 
 export const COMPARE_TOOL_STAT_KEYS: Array<{ key: SelectedStatKey; label: string }> = [
-  { key: "pointsPer90", label: "Pts/90" },
+  POINTS_PER_APPEARANCE_METRIC,
   { key: "goalsPer90", label: "Goals/90" },
   { key: "assistsPer90", label: "Assists/90" },
   { key: "npxGIPer90", label: "npxGI/90" },

@@ -20,7 +20,7 @@ import {
   useAppInitContext,
 } from "src/components/AppInitializer/app-initializer.context";
 import {
-  COMPARE_METRICS,
+  SCATTER_METRICS,
   normaliseMetricValue,
   type CompareMetric,
   type CompareMetricKey,
@@ -93,7 +93,7 @@ const numberOrZero = (value: number | string | null | undefined): number => {
 };
 
 const getMetric = (key: CompareMetricKey, metrics: CompareMetric[]): CompareMetric =>
-  metrics.find((metric) => metric.key === key) ?? COMPARE_METRICS[0]!;
+  metrics.find((metric) => metric.key === key) ?? SCATTER_METRICS[0]!;
 
 const getTopFootballers = (
   footballers: FootballerWithGameweekStats[],
@@ -241,7 +241,7 @@ const PlayerScatterChart = () => {
 
   const availableMetrics = useMemo(
     () =>
-      COMPARE_METRICS.filter(
+      SCATTER_METRICS.filter(
         (metric) =>
           !HOME_SCATTER_EXCLUDED_METRIC_KEYS.has(metric.key) &&
           (!metric.isAvailable || metric.isAvailable(footballers)),

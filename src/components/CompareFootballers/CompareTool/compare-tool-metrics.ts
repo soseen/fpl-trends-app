@@ -4,6 +4,7 @@ import { getDefconThreshold } from "src/utils/defcon";
 
 export type CompareMetricKey =
   | "pointsPer90"
+  | "pointsPerGame"
   | "goalsPer90"
   | "assistsPer90"
   | "npxGIPer90"
@@ -58,17 +59,18 @@ const hasKeeperOrDefender = (footballers: FootballerWithGameweekStats[]): boolea
     [FootballerPosition.GK, FootballerPosition.DEF].includes(footballer.element_type),
   );
 
-export const COMPARE_METRICS: CompareMetric[] = [
-  {
-    key: "pointsPer90",
-    label: "Points / 90",
-    shortLabel: "Pts/90",
-    group: "Output",
-    better: "higher",
-    defaultSelected: true,
-    format: formatOne,
-    getValue: (footballer) => footballer.pointsPer90,
-  },
+export const POINTS_PER_APPEARANCE_METRIC = {
+  key: "pointsPerGame",
+  label: "Points per appearance",
+  shortLabel: "Pts/app",
+  group: "Output",
+  better: "higher",
+  defaultSelected: true,
+  format: formatOne,
+  getValue: (footballer) => footballer.pointsPerGame,
+} satisfies CompareMetric;
+
+const SHARED_PLAYER_METRICS: CompareMetric[] = [
   {
     key: "totalBonus",
     label: "Bonus",
@@ -208,6 +210,24 @@ export const COMPARE_METRICS: CompareMetric[] = [
     format: formatTwo,
     getValue: (footballer) => numberOrZero(footballer.xGCPer90),
   },
+];
+
+const COMPARE_METRICS: CompareMetric[] = [
+  POINTS_PER_APPEARANCE_METRIC,
+  ...SHARED_PLAYER_METRICS,
+];
+
+export const SCATTER_METRICS: CompareMetric[] = [
+  {
+    key: "pointsPer90",
+    label: "Points / 90",
+    shortLabel: "Pts/90",
+    group: "Output",
+    better: "higher",
+    format: formatOne,
+    getValue: (footballer) => footballer.pointsPer90,
+  },
+  ...SHARED_PLAYER_METRICS,
 ];
 
 export const DEFAULT_COMPARE_METRIC_KEYS = COMPARE_METRICS.filter(

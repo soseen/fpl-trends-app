@@ -6,7 +6,7 @@ import {
 export type SelectedStatKey = keyof Pick<
   AdditionalStats,
   | "npxGIPer90"
-  | "pointsPer90"
+  | "pointsPerGame"
   | "goalsPer90"
   | "assistsPer90"
   | "minPerGame"
