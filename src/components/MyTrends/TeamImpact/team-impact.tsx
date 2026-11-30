@@ -21,6 +21,9 @@ const TeamImpactView: FC<Props> = ({ query }) => {
   if (query.isPending) {
     return <TeamImpactSkeleton />;
   }
+  if (query.pendingMessage) {
+    return <p className="text-sm text-text/65">{query.pendingMessage}</p>;
+  }
 
   if (query.isError || !query.data) {
     return (

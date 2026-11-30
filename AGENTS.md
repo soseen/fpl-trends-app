@@ -153,7 +153,9 @@ My Trends:
 
 - GET /manager/:id/analysis?start=N&end=M
 - One generated Zod contract validates all seven prepared sections.
-- 202 polls preparation; saved results survive refresh/section failures.
+- 202 polls first-time preparation. A 200 response can show personal results
+  while comparisons and impact details are pending. Saved data stays visible
+  during refreshes.
 - API and frontend deploy together; old individual manager routes are retired.
 - Regenerate contracts from the sibling API repo using npm run contracts:generate.
 
@@ -187,6 +189,9 @@ My Trends:
 - Uses an FPL entry ID plus the selected GW range.
 - Shows estimated range rank, trajectory, sample comparison, transfer
   impact, team impact, and rank killers.
+- The Accuracy meter shows gray before an estimate is available and uses red,
+  amber, and green for increasing confidence. Keep the sample metadata internal
+  and show later sections as their results arrive.
 - Backend ranges are 1-based GWs and must satisfy `1 <= start <= end <= 38`.
 
 ## Styling Guidelines

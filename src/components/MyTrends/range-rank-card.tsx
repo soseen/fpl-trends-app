@@ -47,7 +47,7 @@ const RangeRankCard: React.FC<Props> = ({ data, startGw, endGw }) => {
     data.ranked_count_at_end ?? totalPlayers,
   );
 
-  const prefix = usingOfficial || data.confidence === "exact" ? "" : "≈ ";
+  const prefix = displayedRange !== null && !usingOfficial ? "≈ " : "";
   const rangeLabel = startGw === endGw ? `GW ${startGw}` : `GWs ${startGw}–${endGw}`;
 
   return (
@@ -63,7 +63,7 @@ const RangeRankCard: React.FC<Props> = ({ data, startGw, endGw }) => {
           <p className="text-xs text-text/60 md:text-sm">Top {percentageOverall}</p>
         </div>
         <div className="w-fit self-center justify-self-center rounded-b-md bg-magenta px-2 text-center text-sm text-text md:px-8 md:pb-1 md:text-sm lg:px-12 lg:text-base">
-          {(data.total_points ?? 0)?.toLocaleString("en-GB")} pts
+          {data.total_points?.toLocaleString("en-GB") ?? "—"} pts
         </div>
       </div>
       <div className="col-span-1 h-full w-[1px] self-center justify-self-center bg-accent4" />
@@ -78,10 +78,17 @@ const RangeRankCard: React.FC<Props> = ({ data, startGw, endGw }) => {
             {prefix}
             {formatRank(displayedRange)}
           </p>
-          <p className="text-xs text-text/60 md:text-sm">Top {percentageRange}</p>
+          <p className="min-h-4 text-xs text-text/60 md:min-h-5 md:text-sm">
+            {displayedRange !== null && `Top ${percentageRange}`}
+          </p>
         </div>
         <div className="w-fit self-center justify-self-center rounded-b-md bg-magenta px-2 text-center text-sm text-text md:px-8 md:pb-1 md:text-sm lg:px-12 lg:text-base">
-          {data.range_total?.toLocaleString("en-GB")} pts
+          {data.range_total === null
+            ? "Points pending"
+            : `${data.range_total.toLocaleString("en-GB")} pts`}
+          {data.points_through_gw != null &&
+            data.points_through_gw < endGw &&
+            ` through GW ${data.points_through_gw}`}
         </div>
       </div>
     </div>

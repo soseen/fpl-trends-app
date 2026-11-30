@@ -228,7 +228,7 @@ const ChipCell: React.FC<{
       <div className="ml-auto flex items-center justify-end">
         <ChipBarSegment
           pct={onlyPct}
-          tooltip={`${label} ${half}: ${onlyPct}% of sampled managers used this chip`}
+          tooltip={`${onlyPct}% of this group used ${label} in ${half}`}
         />
       </div>
     );
@@ -239,12 +239,12 @@ const ChipCell: React.FC<{
       <ChipBarSegment
         pct={h1Pct}
         copyLabel="1st"
-        tooltip={`${label} (1st copy, GW 1–19): ${h1Pct}% of sampled managers`}
+        tooltip={`${h1Pct}% of this group used ${label} in GW 1–19`}
       />
       <ChipBarSegment
         pct={h2Pct}
         copyLabel="2nd"
-        tooltip={`${label} (2nd copy, GW 20–38): ${h2Pct}% of sampled managers`}
+        tooltip={`${h2Pct}% of this group used ${label} in GW 20–38`}
       />
     </div>
   );

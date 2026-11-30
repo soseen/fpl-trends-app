@@ -31,6 +31,7 @@ export const getManagerAnalysis = async (
 };
 export type SectionQuery<T> = {
   data: T | undefined;
+  pendingMessage?: string;
   isPending: boolean;
   isError: boolean;
   error: Error | null;

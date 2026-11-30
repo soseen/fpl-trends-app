@@ -23,14 +23,19 @@ export const store = configureStore({
   },
 });
 
-const latestCheckedEventGameweek = () => {
+const latestEventGameweek = () => {
   const events = store.getState().events.events;
   if (events.length === 0) return 0;
+  const now = Date.now() / 1000;
 
   return Math.max(
     0,
     ...events
-      .filter((event) => event.finished && event.data_checked)
+      .filter(
+        (event) =>
+          (event.finished && event.data_checked) ||
+          (event.is_current && event.deadline_time_epoch <= now),
+      )
       .map((event) => event.id),
   );
 };
@@ -69,7 +74,7 @@ const latestCompletedFixtureGameweek = () => {
 
 const latestAvailableGameweek = () =>
   Math.max(
-    latestCheckedEventGameweek(),
+    latestEventGameweek(),
     latestHistoryGameweek(),
     latestCompletedFixtureGameweek(),
   );

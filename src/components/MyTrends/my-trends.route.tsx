@@ -16,7 +16,6 @@ import RangeRankCardSkeleton from "./range-rank-card.skeleton";
 import RankTrajectoryChart from "./rank-trajectory-chart";
 import RankTrajectoryChartSkeleton from "./rank-trajectory-chart.skeleton";
 import ManagerComparisonTable from "./manager-comparison-table";
-import ManagerComparisonTableSkeleton from "./manager-comparison-table.skeleton";
 import MyTrendsSection from "./my-trends-section";
 import AccuracyMeter from "./accuracy-meter";
 import TeamAndRankKillersView from "./TeamImpact/team-and-rank-killers";
@@ -59,13 +58,16 @@ const MyTrends: React.FC = () => {
     },
     enabled: canLoadManager && startGameweek > 0 && endGameweek > 0,
     staleTime: 60_000,
-    refetchInterval: (query) =>
-      query.state.data?.state === "preparing" ||
-      (query.state.data?.state === "ready" &&
-        query.state.data.stale &&
-        !query.state.data.sectionErrors["refresh"])
-        ? 2000
-        : refetchInterval,
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      if (data?.state === "preparing" || (data?.state === "ready" && data.retryAfter))
+        return (data.retryAfter ?? 2) * 1000;
+      return data?.state === "ready" && data.provisional !== undefined
+        ? data.provisional
+          ? 60_000
+          : false
+        : refetchInterval;
+    },
     retry: 1,
   });
   const analysis = analysisQuery.data;
@@ -74,13 +76,10 @@ const MyTrends: React.FC = () => {
   ): SectionQuery<Extract<ReadyAnalysis["sections"][K], { status: "ready" }>["data"]> => {
     const value = analysis?.state === "ready" ? analysis.sections[key] : undefined;
     const error =
-      value?.status === "error"
-        ? new Error(value.error.message)
-        : analysis?.state === "failed"
-          ? new Error(analysis.error.message)
-          : analysisQuery.error;
+      value?.status === "error" ? new Error("Couldn’t load this section.") : null;
     return {
       data: value?.status === "ready" ? value.data : undefined,
+      pendingMessage: value?.status === "pending" ? "Updating…" : undefined,
       isPending: analysisQuery.isPending || analysis?.state === "preparing",
       isError: !!error,
       error,
@@ -107,12 +106,6 @@ const MyTrends: React.FC = () => {
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 p-4 text-center">
         <h1 className="text-xl font-semibold text-text md:text-3xl">My Trends</h1>
-        {hasProvisionalGameweek && (
-          <p className="text-xs text-text/70">
-            Live gameweek: points, ownership and rank estimates are provisional. This page
-            refreshes automatically as data arrives.
-          </p>
-        )}
         <Card className="w-full border-secondary bg-primary p-5 shadow-lg">
           <p className="text-sm font-semibold text-text">Returns after Gameweek 1</p>
           <p className="mt-2 text-sm leading-6 text-text/65">
@@ -141,7 +134,17 @@ const MyTrends: React.FC = () => {
   }
 
   const summary = summaryQuery.data;
-  const summaryError = summaryQuery.isError ? (summaryQuery.error as Error) : null;
+  const loadError =
+    analysis?.state === "failed" && analysis.error.code === "manager_not_found"
+      ? "That FPL ID couldn’t be found."
+      : analysis?.state === "failed" ||
+          (analysis?.state !== "ready" && analysisQuery.isError) ||
+          summaryQuery.isError
+        ? "Couldn’t load your results. Try again."
+        : null;
+  const updateFailed =
+    analysis?.state === "ready" &&
+    (analysisQuery.isError || Object.keys(analysis.sectionErrors).length > 0);
 
   return (
     <div className="flex w-full flex-col gap-4">
@@ -180,10 +183,10 @@ const MyTrends: React.FC = () => {
       >
         <span>
           {analysis?.state === "preparing"
-            ? analysis.message
+            ? "Loading your results…"
             : analysis?.state === "ready"
               ? analysis.stale
-                ? "Showing saved results while your analysis refreshes."
+                ? "Updating…"
                 : `Updated ${new Date(analysis.generatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
               : ""}
         </span>
@@ -201,20 +204,12 @@ const MyTrends: React.FC = () => {
           </Button>
         </div>
       </div>
-      {analysisQuery.isError && analysis?.state === "ready" && (
-        <p className="text-sm text-amber-300">
-          The refresh failed. Your saved results are still shown.
-        </p>
+      {updateFailed && (
+        <p className="text-sm text-amber-300">Some results couldn’t be updated.</p>
       )}
-      {analysis?.state === "ready" && Object.keys(analysis.sectionErrors).length > 0 && (
-        <p className="text-sm text-amber-300">
-          Some sections could not refresh. Saved sections retain their earlier data. Use
-          Refresh analysis to retry.
-        </p>
-      )}
-      {summaryError && (
+      {loadError && (
         <Card className="border-rose-400/40 bg-primary p-4 text-sm text-rose-300">
-          {summaryError.message}
+          {loadError}
         </Card>
       )}
 
@@ -227,7 +222,6 @@ const MyTrends: React.FC = () => {
                 stratum={rangeRankQuery.data?.stratum_used ?? null}
                 sampleSize={rangeRankQuery.data?.sample_size ?? 0}
                 sampleStatus={rangeRankQuery.data?.sample_status}
-                isLoading={rangeRankQuery.isPending || trajectoryQuery.isPending}
               />
             ) : undefined
           }
@@ -255,24 +249,20 @@ const MyTrends: React.FC = () => {
         </MyTrendsSection>
       )}
 
-      {(comparisonQuery.data || comparisonQuery.isPending || comparisonQuery.isError) && (
+      {(comparisonQuery.data || comparisonQuery.isError) && (
         <MyTrendsSection title="How you compare">
-          {comparisonQuery.isError && !comparisonQuery.data ? (
-            <p className="text-sm text-rose-300">{comparisonQuery.error?.message}</p>
-          ) : comparisonQuery.data ? (
+          {comparisonQuery.data ? (
             <ManagerComparisonTable data={comparisonQuery.data} />
           ) : (
-            <ManagerComparisonTableSkeleton />
+            <p className="text-sm text-rose-300">{comparisonQuery.error?.message}</p>
           )}
         </MyTrendsSection>
       )}
 
       {(transfersQuery.data ||
-        transfersQuery.isPending ||
         transfersQuery.isError ||
         captainImpactQuery.isError ||
-        captainImpactQuery.data ||
-        captainImpactQuery.isPending) && (
+        captainImpactQuery.data) && (
         <MyTrendsSection title="Transfers & Captaincy">
           <TransfersCaptaincyView
             transfersQuery={transfersQuery}
@@ -281,7 +271,7 @@ const MyTrends: React.FC = () => {
         </MyTrendsSection>
       )}
 
-      {typeof entryId === "number" && (
+      {(teamImpactQuery.data || teamImpactQuery.isError) && (
         <MyTrendsSection title="Team impact">
           <TeamAndRankKillersView query={teamImpactQuery} />
         </MyTrendsSection>

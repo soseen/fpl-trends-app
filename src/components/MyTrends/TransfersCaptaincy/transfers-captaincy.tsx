@@ -77,6 +77,8 @@ const TransfersCaptaincyView: FC<Props> = ({ transfersQuery, captainQuery }) => 
             </Card>
           ) : transfersLoading ? (
             <TransferImpactSkeleton />
+          ) : transfersQuery.pendingMessage ? (
+            <p className="text-sm text-text/65">{transfersQuery.pendingMessage}</p>
           ) : transfers ? (
             <>
               <TransferImpactSummary
@@ -115,6 +117,8 @@ const TransfersCaptaincyView: FC<Props> = ({ transfersQuery, captainQuery }) => 
             </Card>
           ) : captainLoading ? (
             <CaptainImpactSkeleton />
+          ) : captainQuery.pendingMessage ? (
+            <p className="text-sm text-text/65">{captainQuery.pendingMessage}</p>
           ) : captain ? (
             <>
               <CaptainImpactSummary
